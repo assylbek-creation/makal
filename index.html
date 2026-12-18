@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мақал ма, машина ма?</title>
+<meta name="claude:search" content="A Kazakh-language guessing game: each round shows ten proverbs (мақал-мәтелдер), and the player decides whether each one is a real folk proverb or was written by a neural network. After every answer the card reveals the truth, the model that wrote a fake, its closest real proverb, or the meaning of a real one. Set on a steppe poster with a yurt, sun and golden ornament; similar to a 'real or fake' quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --sky:light-dark(#00a3c8,#06324a);--sky2:light-dark(#7fd6ea,#0b4a66);
+  --hill1:light-dark(#e9c46a,#2a4a3c);--hill2:light-dark(#d4a63c,#1f3a30);--hill3:light-dark(#b8862a,#162b24);
+  --sun:light-dark(#ffd23f,#f3ecd2);--bg:light-dark(#0090b3,#041f2e);--card:light-dark(#ffffff,#0e2b3b);
+  --ink:light-dark(#10232c,#eef6f8);--mute:light-dark(#4d6570,#9fb8c2);--gold:#f5b800;--gold-ink:#3a2a00;
+  --ok:light-dark(#0a7d48,#4fd18f);--bad:light-dark(#c2272d,#ff6b70);--line:light-dark(#e3edf0,#1d4153)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{position:relative;height:clamp(190px,34vh,330px);flex:none;overflow:hidden;background:var(--sky)}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+.ttl{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:clamp(18px,4vh,40px) 20px 0;color:#fff}
+h1{font:800 clamp(30px,6vw,50px)/1.05 Unbounded,Montserrat,sans-serif;margin:0;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ttl p{margin:8px 0 0;font-weight:600;max-width:34em;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+main{flex:1;padding:0 16px 32px;margin-top:-56px;position:relative;z-index:2}
+.card{max-width:760px;margin:0 auto;background:var(--card);border-radius:18px;padding:clamp(20px,4vw,36px);box-shadow:0 18px 40px rgba(0,30,45,.28);position:relative;border:3px solid var(--gold)}
+.orn{position:absolute;width:54px;height:54px;color:var(--gold)}
+.orn.a{top:6px;left:6px}.orn.b{top:6px;right:6px;transform:scaleX(-1)}.orn.c{bottom:6px;left:6px;transform:scaleY(-1)}.orn.d{bottom:6px;right:6px;transform:scale(-1)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:0 34px;font-weight:600;color:var(--mute);font-size:14px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line);display:block}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.cur{outline:2px solid var(--gold);outline-offset:2px}
+blockquote{margin:clamp(22px,5vh,44px) 0;font:700 clamp(24px,4.4vw,34px)/1.3 "PT Serif",Georgia,serif;text-align:center;min-height:3.9em;display:flex;align-items:center;justify-content:center}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+button{font:700 17px/1.2 Montserrat,sans-serif;min-height:56px;border-radius:12px;border:0;cursor:pointer;padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:10px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button svg{width:28px;height:28px;flex:none}
+.folk{background:var(--gold);color:var(--gold-ink)}
+.mach{background:var(--ink);color:var(--card)}
+button:disabled{opacity:.35;cursor:default}
+.kbd{margin:10px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+.res{margin-top:20px;border-top:2px dashed var(--line);padding-top:18px}
+.res h2{margin:0 0 6px;font:800 20px/1.2 Unbounded,sans-serif}
+.res h2.ok{color:var(--ok)}.res h2.bad{color:var(--bad)}
+.res p{margin:6px 0;max-width:62ch}
+.res .q{font-family:"PT Serif",serif;font-style:italic}
+.next{background:var(--sky);color:#fff;width:100%;margin-top:14px}
+.end{text-align:center}
+.big{font:800 clamp(56px,14vw,96px)/1 Unbounded,sans-serif;color:var(--gold);margin:8px 0}
+.verdict{font:700 20px/1.3 "PT Serif",serif;margin:0 0 18px}
+ol{list-style:none;padding:0;margin:0 0 18px;text-align:left}
+ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+ol b{font-size:18px}ol b.ok{color:var(--ok)}ol b.bad{color:var(--bad)}
+ol span{font-family:"PT Serif",serif}ol small{display:block;color:var(--mute);font:500 13px/1.4 Montserrat,sans-serif}
+footer{max-width:760px;margin:18px auto 0;color:#e8f7fb;font-size:13px;text-align:center}
+@media(max-width:480px){.btns{grid-template-columns:1fr}.top{padding:0 26px}}
+@media(prefers-reduced-motion:no-preference){blockquote{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+    </defs>
+    <rect width="1200" height="340" fill="url(#sk)"/>
+    <g transform="translate(930 120)" fill="var(--sun)">
+      <circle r="52"/>
+      <g opacity=".55">
+        <path d="M0-92 8-64-8-64Z M0 92 8 64-8 64Z M-92 0-64 8-64-8Z M92 0 64 8 64-8Z M65-65 50-42 42-50Z M-65 65-50 42-42 50Z M-65-65-42-50-50-42Z M65 65 42 50 50 42Z"/>
+      </g>
+    </g>
+    <path d="M760 96c18-10 34-10 46 2-14-2-26 2-36 10 18-4 32 0 40 10-20-6-38-2-50 6-6-10-6-20 0-28z" fill="#fff" opacity=".85"/>
+    <path d="M0 230C160 190 300 205 460 222S800 190 1200 200V340H0Z" fill="var(--hill1)" opacity=".7"/>
+    <path d="M0 268C220 236 420 250 640 262S1000 236 1200 246V340H0Z" fill="var(--hill2)"/>
+    <g transform="translate(220 228)">
+      <ellipse cx="60" cy="58" rx="92" ry="9" fill="#000" opacity=".15"/>
+      <path d="M0 58V22C0 10 30 -8 60 -14 90 -8 120 10 120 22V58Z" fill="#fbf7ee"/>
+      <path d="M60-14C90-8 120 10 120 22V58H60Z" fill="#e6dccb"/>
+      <path d="M-4 24C20 8 40 0 60 -2 80 0 100 8 124 24" fill="none" stroke="#b5452f" stroke-width="5"/>
+      <path d="M0 34H120" stroke="#b5452f" stroke-width="3" stroke-dasharray="8 6"/>
+      <path d="M46 58V30H74V58Z" fill="#b5452f"/><path d="M50 58V34H70V58Z" fill="var(--gold)"/>
+      <path d="M54-12 60-22 66-12Z" fill="#7a3b23"/>
+    </g>
+    <path d="M0 300C260 282 520 292 760 300S1060 286 1200 292V340H0Z" fill="var(--hill3)"/>
+  </svg>
+  <div class="ttl">
+    <h1>Мақал ма, машина ма?</h1>
+    <p>Он мақал: біреулері – халық даналығы, біреулерін нейрожелі жазған. Ажырата аласың ба?</p>
+  </div>
+</header>
+<main>
+  <section class="card" id="card" aria-live="polite">
+    <svg class="orn a" viewBox="0 0 54 54" aria-hidden="true"><path d="M4 50V20C4 10 10 4 20 4h30M14 50V24c0-6 4-10 10-10h26M24 30c0-6 10-6 10 0s-6 8-10 4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <svg class="orn b" viewBox="0 0 54 54" aria-hidden="true"><path d="M4 50V20C4 10 10 4 20 4h30M14 50V24c0-6 4-10 10-10h26M24 30c0-6 10-6 10 0s-6 8-10 4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <svg class="orn c" viewBox="0 0 54 54" aria-hidden="true"><path d="M4 50V20C4 10 10 4 20 4h30M14 50V24c0-6 4-10 10-10h26M24 30c0-6 10-6 10 0s-6 8-10 4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <svg class="orn d" viewBox="0 0 54 54" aria-hidden="true"><path d="M4 50V20C4 10 10 4 20 4h30M14 50V24c0-6 4-10 10-10h26M24 30c0-6 10-6 10 0s-6 8-10 4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <div id="view"><p style="text-align:center;padding:40px 0">Жүктелуде…</p></div>
+  </section>
+  <footer>Нағыз мақалдар кемінде екі дереккөзде расталған. Жалған мақалдарды KazLLM-8B, Sherkala-8B және шағын char-GPT модельдері жазды, оларды адам іріктеді. Мақалдар: zharar.com, bilim-all.kz, MarjanSoz, Уикидәйексөз. KazLLM (CC BY-NC) мен Sherkala (CC BY-NC-SA) коммерциялық емес лицензиямен таратылады; бұл ойын – коммерциялық емес жоба.</footer>
+</main>
+<script src="deck.js"></script>
+<script>
+{
+  const D = window.DECK || {fake: [], real: []};
+  const N = 10, $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const icoFolk = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26V15C3 10 10 5 16 4c6 1 13 6 13 11v11Z" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M13 26v-8h6v8M2 15c5-3 9-4 14-4s9 1 14 4" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
+  const icoMach = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="8" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 4v4M20 4v4M12 24v4M20 24v4M4 12h4M4 20h4M24 12h4M24 20h4M13 13h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
+  let st;
+  let best = 0;
+  try { best = +localStorage.getItem("makal-best") || 0; } catch (e) {}
+
+  const pick = (arr, k) => { const a = arr.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); };
+  function newRound() {
+    const nf = 4 + Math.floor(Math.random() * 3);
+    const cards = [...pick(D.fake, nf).map(i => ({k: "fake", i})), ...pick(D.real, N - nf).map(i => ({k: "real", i}))];
+    for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
+    return {cards, pos: 0, ans: [], phase: "q"};
+  }
+  const item = c => (c.k === "fake" ? D.fake : D.real)[c.i];
+  const score = () => st.ans.filter((a, i) => a === st.cards[i].k).length;
+
+  function dots() {
+    return '<div class="dots">' + st.cards.map((c, i) => {
+      const a = st.ans[i];
+      const cls = a === undefined ? (i === st.pos ? "cur" : "") : (a === c.k ? "ok" : "bad");
+      return `<i class="${cls}"></i>`;
+    }).join("") + "</div>";
+  }
+  function reveal(c, a) {
+    const it = item(c), right = a === c.k;
+    const head = `<h2 class="${right ? "ok" : "bad"}">${right ? "Дұрыс!" : "Қате."} ${c.k === "real" ? "Бұл – халық мақалы." : "Бұл мақалды машина жазды."}</h2>`;
+    if (c.k === "real")
+      return head + (it.e ? `<p><b>Мағынасы:</b> ${esc(it.e)}</p>` : "") + (it.c ? `<p>Тақырыбы: ${esc(it.c)}</p>` : "");
+    return head + `<p>Модель: <b>${esc(it.m)}</b></p><p>Мұндай мақал жинақтағы 14 791 нағыз мақалдың ешқайсысында жоқ. Жазылуы жағынан ең жақыны: <span class="q">${esc(it.n)}</span></p>`;
+  }
+  function render() {
+    const v = $("view");
+    if (st.phase === "end") {
+      const s = score();
+      const verdict = s >= 9 ? "Нағыз шешен екенсің!" : s >= 7 ? "Жақсы! Халық даналығын білесің." : s >= 5 ? "Жаман емес, бірақ машина да осал емес." : "Машина сені алдап кетті.";
+      v.innerHTML = `<div class="end"><div class="top" style="justify-content:center">Нәтиже · ең жақсысы ${best}/${N}</div>
+        <div class="big">${s}/${N}</div><p class="verdict">${verdict}</p>
+        <ol id="list">${st.cards.map((c, i) => { const ok = st.ans[i] === c.k, it = item(c);
+          return `<li><b class="${ok ? "ok" : "bad"}">${ok ? "✓" : "✗"}</b><div><span>${esc(it.t)}</span><small>${c.k === "real" ? "Халық мақалы" : "Машина · " + esc(it.m)}</small></div></li>`; }).join("")}</ol>
+        <button class="next" id="again">Тағы ойнау</button></div>`;
+      $("again").onclick = () => { st = newRound(); save(); render(); };
+      $("again").focus();
+      return;
+    }
+    const c = st.cards[st.pos], it = item(c), done = st.phase === "a";
+    v.innerHTML = `<div class="top"><span>${st.pos + 1} / ${N}</span>${dots()}<span>Ұпай: ${score()}</span></div>
+      <blockquote>${esc(it.t)}</blockquote>
+      <div class="btns"><button class="folk" id="bf" ${done ? "disabled" : ""}>${icoFolk}Халық мақалы</button>
+      <button class="mach" id="bm" ${done ? "disabled" : ""}>${icoMach}Машина жазды</button></div>
+      ${done ? `<div class="res">${reveal(c, st.ans[st.pos])}<button class="next" id="nx">${st.pos + 1 < N ? "Келесі" : "Нәтижені көру"}</button></div>`
+             : `<p class="kbd">Пернетақта: ← халық · → машина · Enter – келесі</p>`}`;
+    if (done) { $("nx").onclick = next; $("nx").focus(); }
+    else { $("bf").onclick = () => answer("real"); $("bm").onclick = () => answer("fake"); }
+  }
+  function answer(a) { if (st.phase !== "q") return; st.ans[st.pos] = a; st.phase = "a"; save(); render(); }
+  function next() {
+    if (st.phase !== "a") return;
+    if (st.pos + 1 < N) { st.pos++; st.phase = "q"; }
+    else { st.phase = "end"; best = Math.max(best, score()); try { localStorage.setItem("makal-best", best); } catch (e) {} }
+    save(); render();
+  }
+  function save() { window.claude?.hot?.snapshot?.(() => st); }
+
+  addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input,textarea")) return;
+    if (st.phase === "q" && (e.key === "ArrowLeft" || e.key === "1")) answer("real");
+    else if (st.phase === "q" && (e.key === "ArrowRight" || e.key === "2")) answer("fake");
+    else if (st.phase === "a" && e.key === "Enter" && document.activeElement?.id !== "nx") next();
+  });
+  addEventListener("claude:export", e => e.detail.setRows("#list", (st?.cards || []).map((c, i) => ({
+    "Мақал": item(c).t, "Шынында": c.k === "real" ? "Халық мақалы" : "Машина (" + item(c).m + ")",
+    "Жауап": st.ans[i] === undefined ? "" : st.ans[i] === "real" ? "Халық мақалы" : "Машина"}))));
+
+  const start = d => {
+    st = d && Array.isArray(d.cards) && d.cards.length === N && d.cards.every(c => item(c)) ? d : newRound();
+    render();
+  };
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
